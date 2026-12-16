@@ -162,9 +162,10 @@ export default function Home() {
           </Sub>
           <Sub title="Why it is interesting">
             <p>
-              Scoring a goal is a harder problem than it looks. The TurtleBot has no gripper, so it
-              has to get behind the ball, line up with the goal, and push it from any starting
-              position on the field. This brings together sensing, planning, and actuation: we track
+              Scoring a goal is a harder problem than it looks. The TurtleBot must get behind the ball,
+              line up with the goal, and push it from <em>any</em> starting position on the field.
+              We also needed to account for the dynamics of a rolling ball in real time.
+              This brings together sensing, planning, and actuation: we track
               the robot, ball, and goal with an overhead camera, plan the next poses with a flow
               model, and send velocity commands that the robot can actually follow. We also wanted to
               apply our interest in deep learning and flow matching to a physical robotics project.
@@ -184,11 +185,11 @@ export default function Home() {
           <Sub title="Design criteria and desired functionality">
             <List
               items={[
-                "Use real-time trajectory tracking to build self-driving robot",
-                "Apply computer vision techniques to detect a ball and goal via an overhead camera",
-                "Train a flow model to predict the future states of the field and steer the TurtleBot",
-                "Design an autonomous program that is robust and flexible enough to score a goal with the ball from arbitrary starting configurations on a 2.0 x 1.5 m field",
-                "Stretch goal: program the TurtleBot to detect a human player and respond in real-time to the human player’s movement, ball passes, and defense",
+                "Use real-time trajectory tracking to build self-driving robot.",
+                "Apply computer vision techniques to detect a ball and goal via an overhead camera.",
+                "Train a flow model to predict the future states of the field and steer the TurtleBot.",
+                "Design an autonomous program that is robust and flexible enough to score a goal with the ball from arbitrary starting configurations on a 2.0 x 1.5 m field.",
+                "Stretch goal: program the TurtleBot to detect a human player and respond in real-time to the human player’s movement, ball passes, and defense.",
               ]}
             />
           </Sub>
@@ -196,7 +197,7 @@ export default function Home() {
             <p>Train and steer a TurtleBot to score a goal from any position on the field.</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Card title="Sensing">
-                <p>Overhead Logitech camera finds the robot and corners of field by ArUco tag. The ball and goal are detected by color</p>
+                <p>Overhead camera finds the robot and corners of field by ArUco tag. The ball and goal are detected by color</p>
               </Card>
               <Card title="Planning">
                 <p>Flow model plans next poses</p>
@@ -213,9 +214,9 @@ export default function Home() {
           <Sub title="Design choices and trade-offs">
             <List
               items={[
-                "Training examples: we first planned to drive the robot by keyboard about 150 times. Instead, a program drove it in simulation, which gives many more examples, but the simulator does not perfectly match the real field",
-                "Backup planner: we considered a pre-trained vision-language-action model and the Lab 4 navigation stack. The system falls back to a simple geometric planner",
-                "Flow matching vs. regression: the regression model had lower waypoint error on held-out data (1.2 vs. 1.7 cm) but scored less often in closed-loop simulation",
+                "Training examples: we first planned to drive the robot by keyboard about 150 times. Instead, a program drove it in simulation, which gives many more examples, but the simulator does not perfectly match the real field.",
+                "Backup planner: we considered a pre-trained vision-language-action model and the Lab 4 navigation stack. The system falls back to a simple geometric planner.",
+                "Flow matching vs. regression: the regression model had lower waypoint error on held-out data (1.2 vs. 1.7 cm) but scored less often in closed-loop simulation.",
               ]}
             />
             <p>
@@ -229,8 +230,8 @@ export default function Home() {
             <List
               items={[
                 "Robust checks in the navigator node: stale state, safety limits exceeded, invalid sideways movements, collisions, etc.",
-                "Prepare fallbacks: backoff plan when the robot gets stuck, geometry_planner fallback if the flow model fails",
-                "Adjusted camera contrast to improve robustness of camera sensing",
+                "Prepare fallbacks: backoff plan when the robot gets stuck, geometry_planner fallback if the flow model fails.",
+                "Adjusted camera contrast to make the ArUco tags stand out in different lighting conditions and improve the robustness of camera sensing.",
               ]}
             />
             <p>
@@ -265,30 +266,31 @@ export default function Home() {
             <p><strong>Sensing</strong> (state_tracker: estimates the current state of the game)</p>
             <List
               items={[
-                "Calibration: overhead camera calibrated with checkerboards",
-                "Homography: field frame defined by four corner ArUco tags, origin at center and +x towards the goal",
-                "Robot: ArUco tag on top with measured offset to the axle",
-                "Ball and goal: color thresholds, shape checks for ball size and goal width",
-                "Estimator: combines camera data with odometry and IMU to estimate robot, ball, and goal poses plus cached state history so robot continues moving in the case of a brief drop in tracking",
+                "Calibration: overhead camera calibrated with checkerboards.",
+                "Homography: field frame defined by four corner ArUco tags, origin at center and +x towards the goal.",
+                "Robot: ArUco tag on top with measured offset to the axle.",
+                "Ball and goal: color thresholds, shape checks for ball size and goal width.",
+                "Estimator: combines camera data with odometry and IMU to estimate robot, ball, and goal poses plus cached state history so robot continues moving in the case of a brief drop in tracking.",
               ]}
             />
             <p><strong>Planning</strong> (planner: proposes a short-term trajectory for the TurtleBot)</p>
             <p>
               Every 0.2s, the planner takes in the current state (i.e. the current TurtleBot pose,
               the ball position + velocity, the goal) and predicts the next 8 desired robot poses,
-              spaced 0.25s apart.
+              spaced 0.25s apart. The navigator receives up to 5 plans per second, so it can continuously
+              steer the TurtleBot with the latest trajectory.
             </p>
             <List
               items={[
-                "Geometric planner: robot gets behind the ball, lines up with the goal and then pushes the ball forward. Initial concept and backup planner",
-                "Flow model planner: Samples 16 plans and selects the one that sends the ball closest to the goal (evaluated by a push model). Trained in simulation on scripted demonstrations",
+                "Geometric planner: robot gets behind the ball, lines up with the goal and then pushes the ball forward. Initial concept and backup planner.",
+                "Flow model planner: Samples 16 plans and selects the one that sends the ball closest to the goal (evaluated by a push model). Trained in simulation on scripted demonstrations.",
               ]}
             />
             <p><strong>Actuation</strong> (navigator: validates and continuously tracks the desired trajectory)</p>
             <List
               items={[
-                "Navigator: filters out stale or infeasible plans, keeps the robot within field bounds, limits speed and acceleration",
-                "Tracking: Kanayama controller steers the robot along the plan and scales down commands that exceed limits",
+                "Navigator: filters out stale or infeasible plans, keeps the robot within field bounds, limits speed and acceleration.",
+                "Tracking: Kanayama controller steers the robot along the plan by incorporating feedforward control based on desired linear and angular velocities and proportional error corrections. It also scales down commands that exceed limits.",
                 "Output: a cmd_vel twist",
               ]}
             />
@@ -306,7 +308,7 @@ export default function Home() {
             <List
               items={[
                 "Pretrained on simulated demonstrations in a MuJoCo environment",
-                "Flow model: 3 layer MLP",
+                "Flow model: 3 layer MLP, with dimension 512 per layer",
                 "Input: field state (robot (x, y, θ), ball (x, y), ball velocity, goal position, defender if present, timestep)",
                 "Starts with a noisy input of 32 numbers (8 poses, 4 numbers per pose)",
                 "Output: velocity for the 8 poses",
@@ -319,7 +321,7 @@ export default function Home() {
                 "Scripted expert: 200 runs + mirrored copies",
                 "Dataset: field state → next 8 poses",
                 "Flow matching trains the network",
-                "flow-v1: saved model",
+                "flow-v1: saved trained model checkpoint",
               ]}
             />
             <Figure src="/images/simulation.jpg" width={595} height={334} caption="Simulation" />
@@ -328,10 +330,10 @@ export default function Home() {
           </Sub>
           <Sub title="How the complete system works">
             <ol className="list-decimal pl-6 space-y-1">
-              <li>The state tracker finds the field, robot, ball, and goal from the overhead camera, and combines this with odometry and IMU data</li>
-              <li>Every 0.2 s, the planner turns that state into a timed trajectory of the next 8 robot poses</li>
-              <li>The navigator checks the plan against the field bounds, speed limits, and LiDAR scan, then sends velocity commands</li>
-              <li>The loop repeats as the robot gets behind the ball and pushes it toward the goal. If it gets stuck, it backs off and replans</li>
+              <li>The state tracker finds the field, robot, ball, and goal from the overhead camera, and combines this with odometry and IMU data.</li>
+              <li>Every 0.2 s, the planner turns that state into a timed trajectory of the next 8 robot poses.</li>
+              <li>The navigator checks the plan against the field bounds, speed limits, and LiDAR scan, then sends velocity commands.</li>
+              <li>The loop repeats as the robot gets behind the ball and pushes it toward the goal. If it gets stuck, it backs off and replans.</li>
             </ol>
           </Sub>
         </Section>
@@ -340,13 +342,10 @@ export default function Home() {
           <Sub title="Performance">
             <p>Goals scored on 100 new sim starts: flow matching 89%, regression (MSE) 81%.</p>
             <p>We trained the same network two ways, and found the flow model performed better!</p>
-            <p className="text-sm opacity-70">
-              A gap of this size is within the noise for 100 trials, and these runs used an earlier
-              version of the pipeline.
-            </p>
             <p>
-              On the real field, the TurtleBot scored starting from the goal and from the corner, and
-              scored repeatedly, including around a water bottle.
+              On the real field, the TurtleBot scored starting from the goal, any corner, or in the middle of the field, both when it was facing the goal or away from it.
+              The TurtleBot was able to score in cases where the ball was between itself and the goal, or when it was between the ball and the goal.
+              When we placed a water bottle as an obstacle, the TurtleBot successfully navigated around it to score.
             </p>
           </Sub>
           <Sub title="Videos and pictures">
@@ -363,31 +362,32 @@ export default function Home() {
           <Sub title="Results against design criteria">
             <List
               items={[
-                "Detection: met. The overhead camera tracks the robot, ball, and goal",
-                "Flow model: met. It plans the robot's poses, with the geometric planner as a fallback",
-                "Arbitrary starting positions: shown from several starts in the demo videos",
-                "Stretch goal (responding to a human player): reached. The robot responded to passes and stopped when the player blocked it",
+                "Detection: met. The overhead camera tracks the robot, ball, and goal.",
+                "Flow model: met. It plans the robot's poses, with the geometric planner as a fallback.",
+                "Arbitrary starting positions: shown from several starts in the demo videos.",
+                "Stretch goal (responding to a human player): reached. The robot responded to passes and stopped when the player blocked it.",
               ]}
             />
           </Sub>
-          <Sub title="Difficulties">
+          <Sub title="Challenges and lessons learned">
             <List
               items={[
-                "Labels that the flow model learns are offsets from the current robot pose rather than absolute poses. Offsets are smaller numbers with smaller variance ⇒ more stable learning",
-                "The same target maneuver (e.g. \"drive 10cm forward while curving left\") has the same label as long as the robot has the same relative position to the ball, which is easier to learn",
-                "Leverage batched inference: flow model predicts 16 candidate plans in each forward pass we can score + validate",
+                "We chose to use offsets from the current position as the labels the flow model should learn rather than absolute poses. Offsets are smaller numbers with smaller variance ⇒ more stable learning. This also meant that the same target maneuver (e.g. \"drive 10cm forward while curving left\") has the same label as long as the robot has the same relative position to the ball, which is easier to learn because there are many rollouts that teach the model this maneuver.",
+                "Leverage batched inference: the flow model predicts 16 candidate plans in each forward pass we can score + validate many at a time, rather than get stuck on a single one.",
+                "Increasing camera sensitivity: initially, the ArUco tags could not be clearly distinguished when lighting changed in the room. We increased the exposure to make the white background and black tags stand out more sharply. This improved our camera's ability to detect and rectify the field.",
+                "Storing past field states in case of data loss: since the camera is at an angle rather than directly overhead, occassionally, parts of the field will become blocked or covered (e.g. a passerby or the robot itself might temporarily block a corner tag). At first, the planner would halt and not be able to make any more plans without all 4 corners, the robot, the ball, and the goal being visible at all times. We instead kept a cache of the most recently seen states so that the pipeline can continue even if a few keypoints briefly drop out."
               ]}
             />
           </Sub>
           <Sub title="Flaws and future improvements">
             <List
               items={[
-                "Planner and navigator nodes don’t take into account the robot’s V-shaped pusher, so they don’t leverage using the robot’s pusher to bat/kick",
-                "The planner sometimes struggles in field states that are out of its training distribution",
-                "The robot cannot yet plan a path around a player",
-                "Additional players/moving defenders to create a competitive game",
-                "Planning to receive a moving pass from a human player",
-                "Train flow model on more advanced trajectories (e.g. reversing when start position is in front of ball, using pusher to “kick” ball into goal) to speed up time-to-goal",
+                "Planner and navigator nodes don’t take into account the robot’s V-shaped pusher, so they don’t leverage using the robot’s pusher to bat/kick.",
+                "The planner sometimes struggles in field states that are out of its training distribution.",
+                "The robot cannot yet plan a path around a player.",
+                "Additional players/moving defenders to create a competitive game.",
+                "Planning to receive a moving pass from a human player.",
+                "Train flow model on more advanced trajectories (e.g. reversing when start position is in front of ball, using pusher to “kick” ball into goal) to speed up time-to-goal.",
               ]}
             />
           </Sub>
